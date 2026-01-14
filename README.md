@@ -1,6 +1,6 @@
 # 🗂️ Curator
 
-**Curator** - An AI-powered file management assistant using **Gemini 2.0 Flash** and **LangChain ReAct Pattern**. Think step-by-step, act precisely.
+**Curator** - An AI-powered file management assistant using **Gemini 2.0 Flash** and **langgraph ReAct Pattern**. Think step-by-step, act precisely.
 
 ## Features
 
@@ -44,5 +44,5 @@ Your project has 15 files. I recommend organizing them into:
 ## Technologies
 
 - **Gemini 2.0 Flash** - Google's AI model
-- **LangChain** - ReAct agent framework
+- **langgraph** - ReAct agent framework
 - **Python 3.10+**
