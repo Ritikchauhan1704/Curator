@@ -18,8 +18,8 @@ class Colors:
 def print_banner():
     banner = f"""
 {Colors.CYAN}{Colors.BOLD}╔══════════════════════════════════════════════════════════════╗
-║                    🐍 COWORK AGENT                            ║
-║              Intelligent File Management Assistant            ║
+║                      �️  CURATOR                              ║
+║              AI-Powered File Management Assistant             ║
 ║                    ⚡ ReAct Pattern ⚡                         ║
 ╚══════════════════════════════════════════════════════════════╝{Colors.RESET}
 
@@ -30,25 +30,16 @@ def print_banner():
 
 def print_help():
     help_text = f"""
-{Colors.BOLD}Available Commands:{Colors.RESET}
-  {Colors.CYAN}help{Colors.RESET}      - Show this help message
-  {Colors.CYAN}clear{Colors.RESET}     - Clear the screen
-  {Colors.CYAN}reset{Colors.RESET}     - Reset the conversation
-  {Colors.CYAN}quit/exit{Colors.RESET} - Exit the program
+{Colors.BOLD}Commands:{Colors.RESET}
+  {Colors.CYAN}help{Colors.RESET}  - Show this message    {Colors.CYAN}clear{Colors.RESET} - Clear screen
+  {Colors.CYAN}reset{Colors.RESET} - Reset conversation   {Colors.CYAN}quit{Colors.RESET}  - Exit
 
-{Colors.BOLD}Example Prompts:{Colors.RESET}
-  {Colors.DIM}• "List all files in the current directory"
-  • "Organize my files by type"
-  • "Rename file.txt to document.txt"
-  • "Find all Python files"
-  • "Get info about config.json"
-  • "Create a folder called Projects"
-  • "Move report.pdf to Documents"
-  • "Delete the temp folder"{Colors.RESET}
+{Colors.BOLD}Examples:{Colors.RESET}
+  {Colors.DIM}• "List all files"           • "Organize my files by type"
+  • "Find all Python files"    • "Rename config.txt to settings.txt"
+  • "Create folder Projects"   • "Delete temp folder"{Colors.RESET}
 
-{Colors.BOLD}ReAct Pattern:{Colors.RESET}
-  {Colors.DIM}The agent will show its reasoning process:
-  💭 Thought → 🎯 Action → 👁️ Observation → 💭 Thought ...{Colors.RESET}
+{Colors.BOLD}ReAct:{Colors.RESET} {Colors.DIM}💭 Thought → 🎯 Action → 👁️ Observation{Colors.RESET}
 """
     print(help_text)
 
@@ -67,8 +58,8 @@ def print_warning(message: str):
 
 def print_response(response: str):
     print(f"\n{Colors.GREEN}{Colors.BOLD}═══════════════════════════════════════════════════════════════{Colors.RESET}")
-    print(f"{Colors.GREEN}🤖 Final Answer:{Colors.RESET}")
-    print(f"{Colors.GREEN}═══════════════════════════════════════════════════════════════{Colors.RESET}")
+    print(f"{Colors.GREEN}🗂️ Curator:{Colors.RESET}")
+    print(f"{Colors.GREEN}{Colors.BOLD}═══════════════════════════════════════════════════════════════{Colors.RESET}")
     print(f"\n{response}\n")
 
 
@@ -107,16 +98,15 @@ class CLI:
         
         if cmd == 'reset':
             self.agent.reset_chat()
-            print_success("Conversation reset. Starting fresh!")
+            print_success("Conversation reset!")
             return True
         
         return False
     
     def run(self):
         print_banner()
-        print(f"{Colors.DIM}Type 'help' for available commands or start chatting!{Colors.RESET}")
-        print(f"{Colors.DIM}The agent will think step-by-step before acting.{Colors.RESET}")
-        print(f"{Colors.DIM}─────────────────────────────────────────────────────{Colors.RESET}")
+        print(f"{Colors.DIM}Type 'help' for commands. Agent thinks step-by-step before acting.{Colors.RESET}")
+        print(f"{Colors.DIM}─────────────────────────────────────────────────────────────────{Colors.RESET}")
         
         while self.running:
             try:

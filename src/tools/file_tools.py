@@ -19,7 +19,7 @@ def list_files(directory: str = ".", include_hidden: bool = False, pattern: str 
     Returns:
         Dictionary with files list or error
     """
-    print(f"\n👀 Scanning directory: {directory}")
+    print(f"\n🔍 Scanning directory: {directory}")
     try:
         path = Path(directory).resolve()
         if not path.exists():

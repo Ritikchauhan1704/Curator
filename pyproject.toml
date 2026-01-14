@@ -1,14 +1,14 @@
 [project]
-name = "cowork"
+name = "curator"
 version = "1.0.0"
-description = "Intelligent File Management Assistant powered by Gemini AI"
+description = "Curator - AI File Management Assistant powered by Gemini & LangChain ReAct"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
     "google-genai>=1.0.0",
     "python-dotenv>=1.0.0",
-    "langchain>=0.3.0",
     "langchain-google-genai>=2.0.0",
+    "langgraph>=0.2.0",
 ]
 
 [project.scripts]

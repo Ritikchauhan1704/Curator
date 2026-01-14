@@ -1,14 +1,13 @@
 import os
 from langchain_google_genai import ChatGoogleGenerativeAI
-from langchain.agents import create_react_agent, AgentExecutor
-from langchain.tools import StructuredTool
-from langchain_core.prompts import PromptTemplate
+from langchain_core.tools import tool
+from langgraph.prebuilt import create_react_agent
 from src.tools.file_tools import (
     list_files, create_folder, move_file, rename_file, delete_file,
     copy_file, search_files, get_file_info, bulk_organize, read_file, write_file
 )
 
-REACT_PROMPT = PromptTemplate.from_template("""You are an intelligent file management assistant called Cowork Agent.
+SYSTEM_PROMPT = """You are Curator, an intelligent AI file management assistant.
 
 Your capabilities include:
 - Listing files and folders with filtering options
@@ -24,7 +23,6 @@ IMPORTANT RULES:
 3. When organizing files, categorize by extension (e.g., .jpg to Images, .py to Code)
 4. Be careful with delete operations - explain what will be deleted before doing it
 5. After completing actions, summarize what you did clearly
-6. If something might be destructive, warn the user first
 
 Available categories for bulk_organize:
 - Images: jpg, jpeg, png, gif, bmp, svg, webp, ico
@@ -34,86 +32,77 @@ Available categories for bulk_organize:
 - Video: mp4, avi, mkv, mov, wmv, flv, webm
 - Archives: zip, rar, 7z, tar, gz, bz2
 - Other: everything else
+"""
 
-You have access to the following tools:
-{tools}
+@tool
+def tool_list_files(directory: str = ".", include_hidden: bool = False, pattern: str = None) -> dict:
+    """Lists all files in a directory. Use this first to understand the current state."""
+    return list_files(directory, include_hidden, pattern)
 
-Use the following format:
+@tool
+def tool_create_folder(folder_name: str, parent_directory: str = ".") -> dict:
+    """Creates a new folder."""
+    return create_folder(folder_name, parent_directory)
 
-Question: the input question you must answer
-Thought: I should think about what to do step by step
-Action: the action to take, should be one of [{tool_names}]
-Action Input: the input to the action (as valid JSON)
-Observation: the result of the action
-... (this Thought/Action/Action Input/Observation can repeat N times)
-Thought: I now know the final answer
-Final Answer: the final answer to the original input question
+@tool
+def tool_move_file(source: str, destination: str) -> dict:
+    """Moves a file or folder to a new location."""
+    return move_file(source, destination)
 
-Begin!
+@tool
+def tool_rename_file(source: str, new_name: str) -> dict:
+    """Renames a file or folder."""
+    return rename_file(source, new_name)
 
-Question: {input}
-Thought: {agent_scratchpad}""")
+@tool
+def tool_delete_file(path: str, force: bool = False) -> dict:
+    """Deletes a file or folder. Set force=True to delete non-empty folders."""
+    return delete_file(path, force)
+
+@tool
+def tool_copy_file(source: str, destination: str) -> dict:
+    """Copies a file or folder."""
+    return copy_file(source, destination)
+
+@tool
+def tool_search_files(query: str, directory: str = ".", recursive: bool = True) -> dict:
+    """Searches for files matching a pattern like *.py or *.txt."""
+    return search_files(query, directory, recursive)
+
+@tool
+def tool_get_file_info(path: str) -> dict:
+    """Gets detailed info about a file or folder."""
+    return get_file_info(path)
+
+@tool
+def tool_bulk_organize(directory: str = ".") -> dict:
+    """Automatically organizes files by extension into category folders."""
+    return bulk_organize(directory)
+
+@tool
+def tool_read_file(path: str, max_lines: int = 100) -> dict:
+    """Reads the content of a text file."""
+    return read_file(path, max_lines)
+
+@tool 
+def tool_write_file(path: str, content: str, append: bool = False) -> dict:
+    """Writes content to a file."""
+    return write_file(path, content, append)
 
 
-def create_langchain_tools():
-    tools = [
-        StructuredTool.from_function(
-            func=list_files,
-            name="list_files",
-            description="Lists all files in a directory. Args: directory (str, default '.'), include_hidden (bool, default False), pattern (str, optional glob pattern like '*.py')"
-        ),
-        StructuredTool.from_function(
-            func=create_folder,
-            name="create_folder",
-            description="Creates a new folder. Args: folder_name (str), parent_directory (str, default '.')"
-        ),
-        StructuredTool.from_function(
-            func=move_file,
-            name="move_file",
-            description="Moves a file or folder to a new location. Args: source (str), destination (str)"
-        ),
-        StructuredTool.from_function(
-            func=rename_file,
-            name="rename_file",
-            description="Renames a file or folder. Args: source (str), new_name (str)"
-        ),
-        StructuredTool.from_function(
-            func=delete_file,
-            name="delete_file",
-            description="Deletes a file or folder. Args: path (str), force (bool, default False - set True to delete non-empty folders)"
-        ),
-        StructuredTool.from_function(
-            func=copy_file,
-            name="copy_file",
-            description="Copies a file or folder. Args: source (str), destination (str)"
-        ),
-        StructuredTool.from_function(
-            func=search_files,
-            name="search_files",
-            description="Searches for files matching a pattern. Args: query (str with wildcards like *.py), directory (str, default '.'), recursive (bool, default True)"
-        ),
-        StructuredTool.from_function(
-            func=get_file_info,
-            name="get_file_info",
-            description="Gets detailed info about a file or folder. Args: path (str)"
-        ),
-        StructuredTool.from_function(
-            func=bulk_organize,
-            name="bulk_organize",
-            description="Automatically organizes files by extension into category folders (Images, Documents, Code, Audio, Video, Archives, Other). Args: directory (str, default '.')"
-        ),
-        StructuredTool.from_function(
-            func=read_file,
-            name="read_file",
-            description="Reads the content of a text file. Args: path (str), max_lines (int, default 100)"
-        ),
-        StructuredTool.from_function(
-            func=write_file,
-            name="write_file",
-            description="Writes content to a file. Args: path (str), content (str), append (bool, default False)"
-        ),
-    ]
-    return tools
+ALL_TOOLS = [
+    tool_list_files,
+    tool_create_folder,
+    tool_move_file,
+    tool_rename_file,
+    tool_delete_file,
+    tool_copy_file,
+    tool_search_files,
+    tool_get_file_info,
+    tool_bulk_organize,
+    tool_read_file,
+    tool_write_file,
+]
 
 
 def create_client():
@@ -125,7 +114,6 @@ def create_client():
         model="gemini-2.0-flash",
         google_api_key=api_key,
         temperature=0.1,
-        convert_system_message_to_human=True
     )
     return llm
 
@@ -133,27 +121,25 @@ def create_client():
 class CoworkAgent:
     def __init__(self):
         self.llm = create_client()
-        self.tools = create_langchain_tools()
         self.agent = create_react_agent(
-            llm=self.llm,
-            tools=self.tools,
-            prompt=REACT_PROMPT
-        )
-        self.agent_executor = AgentExecutor(
-            agent=self.agent,
-            tools=self.tools,
-            verbose=True,
-            handle_parsing_errors=True,
-            max_iterations=10
+            self.llm,
+            ALL_TOOLS,
+            prompt=SYSTEM_PROMPT
         )
     
     def send_message(self, message: str) -> str:
         try:
-            result = self.agent_executor.invoke({"input": message})
-            return result.get("output", "No response generated.")
+            result = self.agent.invoke({"messages": [("user", message)]})
+            messages = result.get("messages", [])
+            for msg in reversed(messages):
+                if hasattr(msg, 'content') and msg.content:
+                    # Skip tool call messages
+                    if hasattr(msg, 'tool_calls') and msg.tool_calls:
+                        continue
+                    return msg.content
+            return "No response generated."
         except Exception as e:
             raise Exception(f"Error: {str(e)}")
     
     def reset_chat(self):
-        # ReAct agent is stateless, so nothing to reset
         pass
