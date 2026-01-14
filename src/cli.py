@@ -12,6 +12,7 @@ class Colors:
     BOLD = '\033[1m'
     DIM = '\033[2m'
     RESET = '\033[0m'
+    MAGENTA = '\033[35m'
 
 
 def print_banner():
@@ -19,9 +20,10 @@ def print_banner():
 {Colors.CYAN}{Colors.BOLD}╔══════════════════════════════════════════════════════════════╗
 ║                    🐍 COWORK AGENT                            ║
 ║              Intelligent File Management Assistant            ║
+║                    ⚡ ReAct Pattern ⚡                         ║
 ╚══════════════════════════════════════════════════════════════╝{Colors.RESET}
 
-{Colors.DIM}Powered by Gemini 2.0 Flash{Colors.RESET}
+{Colors.DIM}Powered by Gemini 2.0 Flash + LangChain{Colors.RESET}
 """
     print(banner)
 
@@ -43,6 +45,10 @@ def print_help():
   • "Create a folder called Projects"
   • "Move report.pdf to Documents"
   • "Delete the temp folder"{Colors.RESET}
+
+{Colors.BOLD}ReAct Pattern:{Colors.RESET}
+  {Colors.DIM}The agent will show its reasoning process:
+  💭 Thought → 🎯 Action → 👁️ Observation → 💭 Thought ...{Colors.RESET}
 """
     print(help_text)
 
@@ -60,7 +66,10 @@ def print_warning(message: str):
 
 
 def print_response(response: str):
-    print(f"\n{Colors.GREEN}🤖 Cowork:{Colors.RESET} {response}")
+    print(f"\n{Colors.GREEN}{Colors.BOLD}═══════════════════════════════════════════════════════════════{Colors.RESET}")
+    print(f"{Colors.GREEN}🤖 Final Answer:{Colors.RESET}")
+    print(f"{Colors.GREEN}═══════════════════════════════════════════════════════════════{Colors.RESET}")
+    print(f"\n{response}\n")
 
 
 def get_user_input() -> str:
@@ -75,7 +84,6 @@ def clear_screen():
 
 
 class CLI:
-    
     def __init__(self, agent):
         self.agent = agent
         self.running = True
@@ -107,6 +115,7 @@ class CLI:
     def run(self):
         print_banner()
         print(f"{Colors.DIM}Type 'help' for available commands or start chatting!{Colors.RESET}")
+        print(f"{Colors.DIM}The agent will think step-by-step before acting.{Colors.RESET}")
         print(f"{Colors.DIM}─────────────────────────────────────────────────────{Colors.RESET}")
         
         while self.running:
@@ -117,6 +126,7 @@ class CLI:
                 if self.handle_command(user_input):
                     continue
                 try:
+                    print(f"\n{Colors.MAGENTA}🧠 Thinking...{Colors.RESET}\n")
                     response = self.agent.send_message(user_input)
                     print_response(response)
                 except Exception as e:
